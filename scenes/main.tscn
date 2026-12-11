@@ -9,6 +9,10 @@
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
 
+[node name="Ground" type="TileMapLayer" parent="."]
+position = Vector2(64, 36)
+texture_filter = 1
+
 [node name="CitizenGreenA" parent="." instance=ExtResource("2_citizen")]
 position = Vector2(520, 300)
 SpriteTexture = ExtResource("3_green")
