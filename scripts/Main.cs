@@ -5,9 +5,9 @@ using Godot;
 /// </summary>
 public partial class Main : Node2D
 {
-    private const int TileSize = 32;
-    private const int GroundColumns = 32;
-    private const int GroundRows = 18;
+    private static readonly int _tileSize = 32;
+    private static readonly int _groundColumns = 32;
+    private static readonly int _groundRows = 18;
 
     private static readonly Color _groundColor = new(0.34f, 0.43f, 0.30f);
     private static readonly Color _gridLineColor = new(0.29f, 0.37f, 0.26f);
@@ -27,13 +27,13 @@ public partial class Main : Node2D
 
     private void CreateGround()
     {
-        Image tileImage = Image.CreateEmpty(TileSize, TileSize, false, Image.Format.Rgba8);
+        Image tileImage = Image.CreateEmpty(_tileSize, _tileSize, false, Image.Format.Rgba8);
 
-        for (int y = 0; y < TileSize; y++)
+        for (int y = 0; y < _tileSize; y++)
         {
-            for (int x = 0; x < TileSize; x++)
+            for (int x = 0; x < _tileSize; x++)
             {
-                bool isGridLine = x == 0 || y == 0 || x == TileSize - 1 || y == TileSize - 1;
+                bool isGridLine = x == 0 || y == 0 || x == _tileSize - 1 || y == _tileSize - 1;
                 Color color = isGridLine ? _gridLineColor : _groundColor;
                 tileImage.SetPixel(x, y, color);
             }
@@ -43,13 +43,13 @@ public partial class Main : Node2D
 
         TileSet tileSet = new()
         {
-            TileSize = new Vector2I(TileSize, TileSize)
+            _tileSize = new Vector2I(_tileSize, _tileSize)
         };
 
         TileSetAtlasSource atlasSource = new()
         {
             Texture = tileTexture,
-            TextureRegionSize = new Vector2I(TileSize, TileSize)
+            TextureRegionSize = new Vector2I(_tileSize, _tileSize)
         };
 
         atlasSource.CreateTile(Vector2I.Zero);
@@ -57,9 +57,9 @@ public partial class Main : Node2D
         int sourceId = tileSet.AddSource(atlasSource);
         _ground.TileSet = tileSet;
 
-        for (int row = 0; row < GroundRows; row++)
+        for (int row = 0; row < _groundRows; row++)
         {
-            for (int column = 0; column < GroundColumns; column++)
+            for (int column = 0; column < _groundColumns; column++)
             {
                 Vector2I cell = new(column, row);
                 _ground.SetCell(cell, sourceId, Vector2I.Zero);
