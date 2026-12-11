@@ -5,7 +5,11 @@ using Godot;
 /// </summary>
 public partial class Citizen : CharacterBody2D
 {
+    private const float MovementSpeed = 24.0f;
+    private const float WanderRadius = 36.0f;
     private const float ArrivalDistance = 2.0f;
+    private const float MinimumWaitTime = 0.5f;
+    private const float MaximumWaitTime = 1.5f;
 
     private readonly RandomNumberGenerator _random = new();
 
@@ -15,56 +19,24 @@ public partial class Citizen : CharacterBody2D
     private bool _isWaiting;
 
     /// <summary>
-    /// Gets or sets the sprite texture used to display this citizen.
+    /// Gets or sets the texture used to display this citizen.
     /// </summary>
     [Export]
     public Texture2D? SpriteTexture { get; set; }
 
-    /// <summary>
-    /// Gets or sets the movement speed in pixels per second.
-    /// </summary>
-    [Export]
-    public float MovementSpeed { get; set; } = 24.0f;
-
-    /// <summary>
-    /// Gets or sets the maximum distance from the initial position.
-    /// </summary>
-    [Export]
-    public float WanderRadius { get; set; } = 36.0f;
-
-    /// <summary>
-    /// Gets or sets the minimum time to wait after reaching a destination.
-    /// </summary>
-    [Export]
-    public float MinimumWaitTime { get; set; } = 0.5f;
-
-    /// <summary>
-    /// Gets or sets the maximum time to wait after reaching a destination.
-    /// </summary>
-    [Export]
-    public float MaximumWaitTime { get; set; } = 1.5f;
-
-    /// <summary>
-    /// Initializes the citizen's visual and wandering area.
-    /// </summary>
     public override void _Ready()
     {
         _random.Randomize();
         _wanderCenter = GlobalPosition;
 
-        Sprite2D sprite = GetNode<Sprite2D>("Sprite2D");
         if (SpriteTexture is not null)
         {
-            sprite.Texture = SpriteTexture;
+            GetNode<Sprite2D>("Sprite2D").Texture = SpriteTexture;
         }
 
         ChooseRandomTarget();
     }
 
-    /// <summary>
-    /// Updates wandering during the physics lifecycle.
-    /// </summary>
-    /// <param name="delta">Time elapsed since the previous physics frame.</param>
     public override void _PhysicsProcess(double delta)
     {
         Wander((float)delta);
@@ -92,8 +64,7 @@ public partial class Citizen : CharacterBody2D
             return;
         }
 
-        Vector2 direction = GlobalPosition.DirectionTo(_targetPosition);
-        Velocity = direction * MovementSpeed;
+        Velocity = GlobalPosition.DirectionTo(_targetPosition) * MovementSpeed;
         MoveAndSlide();
     }
 
