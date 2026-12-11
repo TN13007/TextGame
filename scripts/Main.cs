@@ -43,7 +43,7 @@ public partial class Main : Node2D
 
         TileSet tileSet = new()
         {
-            _tileSize = new Vector2I(_tileSize, _tileSize)
+            TileSize = new Vector2I(_tileSize, _tileSize)
         };
 
         TileSetAtlasSource atlasSource = new()
