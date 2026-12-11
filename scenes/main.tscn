@@ -1,6 +1,34 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://scripts/main.cs" id="1_main"]
+[ext_resource type="Script" path="res://scripts/Main.cs" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/citizen.tscn" id="2_citizen"]
+[ext_resource type="Texture2D" path="res://assets/citizens/citizen_green.png" id="3_green"]
+[ext_resource type="Texture2D" path="res://assets/citizens/citizen_red.png" id="4_red"]
+[ext_resource type="Texture2D" path="res://assets/citizens/citizen_blue.png" id="5_blue"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
+
+[node name="CitizenGreenA" parent="." instance=ExtResource("2_citizen")]
+position = Vector2(520, 300)
+SpriteTexture = ExtResource("3_green")
+
+[node name="CitizenRedA" parent="." instance=ExtResource("2_citizen")]
+position = Vector2(548, 300)
+SpriteTexture = ExtResource("4_red")
+
+[node name="CitizenBlueA" parent="." instance=ExtResource("2_citizen")]
+position = Vector2(576, 300)
+SpriteTexture = ExtResource("5_blue")
+
+[node name="CitizenGreenB" parent="." instance=ExtResource("2_citizen")]
+position = Vector2(534, 328)
+SpriteTexture = ExtResource("3_green")
+
+[node name="CitizenRedB" parent="." instance=ExtResource("2_citizen")]
+position = Vector2(562, 328)
+SpriteTexture = ExtResource("4_red")
+
+[node name="CitizenBlueB" parent="." instance=ExtResource("2_citizen")]
+position = Vector2(590, 328)
+SpriteTexture = ExtResource("5_blue")

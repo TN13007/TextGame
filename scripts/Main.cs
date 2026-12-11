@@ -1,8 +1,7 @@
 using Godot;
 
 /// <summary>
-/// Minimal entry point for the starter project.
-/// Replace this scene and script when implementing the first playable slice.
+/// Entry point for the citizen movement prototype.
 /// </summary>
 public partial class Main : Node2D
 {
@@ -11,6 +10,6 @@ public partial class Main : Node2D
     /// </summary>
     public override void _Ready()
     {
-        GD.Print("Godot C# template initialized.");
+        GD.Print("Citizen movement prototype initialized.");
     }
 }
