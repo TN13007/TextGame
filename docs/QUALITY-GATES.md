@@ -28,7 +28,7 @@ A tracked change is done when acceptance criteria are met; relevant automated ch
 | Smoke | Critical entry point starts | Import, main scene startup, exported build startup |
 | Manual acceptance | Human judgment | Input feel, visual readability, timing, animation, audio |
 
-Choose levels by risk. Do not add tests merely to increase test count.
+Choose levels by risk. Do not add tests merely to increase test count. Repository-level naming, scene-structure and Markdown checks are tooling tests; they do not replace gameplay tests.
 
 ## Risk-based test design
 
@@ -42,4 +42,4 @@ Severity describes impact; Priority describes urgency. A reproducible bug includ
 
 Record commit SHA, branch, exact command or manual scenario, Godot/.NET versions, platform, result, logs/screenshots and remaining limitations. Distinguish Passed, Failed, Blocked, Skipped and Not run.
 
-A headless startup test does not prove interactive gameplay, visual quality or game feel. See docs/GODOT-TESTING.md.
+A headless startup test does not prove interactive gameplay, visual quality or game feel. Run the common checks in [Repository Validation](VALIDATION.md), then follow [Godot Testing](GODOT-TESTING.md) for engine and manual acceptance.

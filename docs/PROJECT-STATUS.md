@@ -1,48 +1,45 @@
 # Project Status and Handoff
 
-> Replace placeholders before treating the repository as initialized. This is the single living status and handoff document.
+This is the single living status and handoff document. Keep it synchronized with the latest verified default-branch state; an open PR is proposed work, not merged implementation.
 
-**Project:** Godot C# Template  
-**Status:** Template / Active  
-**Last reviewed:** YYYY-MM-DD  
+**Project:** TextGame  
+**Status:** Initialized technical scaffold; gameplay prototype not yet established  
+**Last reviewed:** 2026-12-11  
 **Default branch:** main
 
 ## Implemented baseline
-
-- Godot 4.7.2 .NET starter project.
-- C# project targeting .NET 10.
-- Minimal main scene and script.
-- Generic workflow, AI instructions, project management and QA/QC guidance.
-- Godot-specific development, testing, asset and release guides.
-- GitHub Issue/PR templates and baseline CI.
+- Godot 4.7.2 .NET project using C# and .NET 10.
+- Minimal main scene and C# entry script.
+- GitHub Issue/PR templates, agent instructions and issue-to-PR workflow.
+- Baseline GitHub Actions for Godot import, C# build, solution generation and main-scene smoke test.
+- Engineering standards and repository validators are proposed in [Issue #1](https://github.com/TN13007/TextGame/issues/1); treat them as implemented only after the PR is merged and CI passes.
 
 ## Current milestone
-
-- **Milestone:** Initial template validation
-- **MUST:** Clone, import, build and launch successfully.
-- **SHOULD:** Add target-platform export presets when a project chooses its target.
-- **COULD:** Add test framework after deterministic gameplay logic exists.
-- **WON'T:** Prescribe a gameplay architecture or ship sample game systems.
+- **Milestone:** Establish engineering baseline before gameplay expansion.
+- **MUST:** Keep project import/build/startup reproducible; enforce naming, scene structure and documentation integrity; maintain issue/branch/PR workflow.
+- **SHOULD:** Add gameplay unit/integration tests when deterministic rules and meaningful boundaries exist.
+- **COULD:** Add asset-specific validators when content schemas and import conventions become concrete.
+- **WON'T:** Add a generic gameplay framework, dialogue engine, combat framework, test framework or export presets before the project requires them.
 
 ## Verification baseline
-
-| Check | Command / evidence | Result |
+| Check | Command / evidence | Current result |
 |---|---|---|
-| Godot import | `godot --headless --editor --path . --quit` | Not run in this environment |
-| C# build | `dotnet build Game.csproj --configuration Release` | Not run in this environment |
-| Godot solution build | `godot --headless --build-solutions --path . --quit` | Not run in this environment |
-| Main scene smoke | `godot --headless --path . --quit-after 3` | Not run in this environment |
-| Manual editor/playtest | Open main scene and run | Not run in this environment |
+| Godot import | `godot --headless --editor --path . --quit` | Existing main-branch CI passed before this standards change |
+| C# build | `dotnet build Game.csproj --configuration Release` | Existing main-branch CI passed before this standards change |
+| Godot solution build | `godot --headless --build-solutions --path . --quit` | Existing main-branch CI passed before this standards change |
+| Main scene smoke | `godot --headless --path . --quit-after 3` | Existing main-branch CI passed before this standards change |
+| New repository validators | `python tools/validate.py --base origin/main --head HEAD` | CI evidence tracked on PR #2; merge pending |
+| Manual editor/playtest | Open main scene and run | Not recorded in this handoff |
 
 ## Known limitations
-
-- Export presets and export templates are not included because target platforms are project-specific.
-- No unit-test framework is preconfigured; add one when there is meaningful deterministic logic to test.
-- CI headless checks do not verify input feel, visual quality, animation, audio or interactive gameplay.
+- No gameplay feature, dialogue/combat architecture or authored content schema is prescribed by the scaffold.
+- No gameplay unit-test project is configured; add one when deterministic gameplay rules exist.
+- The TSCN validator is a structural pre-check, not a Godot parser.
+- CI headless checks do not verify focus behavior, animation quality, audio, readability or game feel.
+- Export presets/templates are not included because target platforms have not been selected.
 
 ## Next handoff
-
-- **Next action:** Clone the template with Godot 4.7.2 .NET and run the four validation commands in README.
-- **Reason:** Confirm the exact engine/.NET combination on a real editor installation.
-- **Acceptance:** Import, build, solution generation and main-scene smoke all pass; manual editor launch is clean.
-- **Owner decision required:** Choose export platform(s) when the project needs release packaging.
+- **Next action:** Review the engineering standards PR after its exact head SHA passes CI.
+- **Reason:** Establish enforceable conventions before gameplay systems and content assets grow.
+- **Acceptance:** Canonical standards are linked, tooling tests and validators pass, and Godot import/build/smoke checks remain green.
+- **Owner decision required:** Product direction and experiential acceptance remain owner decisions.
