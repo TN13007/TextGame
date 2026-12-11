@@ -5,11 +5,11 @@ using Godot;
 /// </summary>
 public partial class Citizen : CharacterBody2D
 {
-    private const float MovementSpeed = 24.0f;
-    private const float WanderRadius = 36.0f;
-    private const float ArrivalDistance = 2.0f;
-    private const float MinimumWaitTime = 0.5f;
-    private const float MaximumWaitTime = 1.5f;
+    private static readonly float _movementSpeed = 24.0f;
+    private static readonly float _wanderRadius = 36.0f;
+    private static readonly float _arrivalDistance = 2.0f;
+    private static readonly float _minimumWaitTime = 0.5f;
+    private static readonly float _maximumWaitTime = 1.5f;
 
     private readonly RandomNumberGenerator _random = new();
 
@@ -56,22 +56,22 @@ public partial class Citizen : CharacterBody2D
             return;
         }
 
-        if (GlobalPosition.DistanceSquaredTo(_targetPosition) <= ArrivalDistance * ArrivalDistance)
+        if (GlobalPosition.DistanceSquaredTo(_targetPosition) <= _arrivalDistance * _arrivalDistance)
         {
             Velocity = Vector2.Zero;
-            _waitTimeRemaining = _random.RandfRange(MinimumWaitTime, MaximumWaitTime);
+            _waitTimeRemaining = _random.RandfRange(_minimumWaitTime, _maximumWaitTime);
             _isWaiting = true;
             return;
         }
 
-        Velocity = GlobalPosition.DirectionTo(_targetPosition) * MovementSpeed;
+        Velocity = GlobalPosition.DirectionTo(_targetPosition) * _movementSpeed;
         MoveAndSlide();
     }
 
     private void ChooseRandomTarget()
     {
         float angle = _random.Randf() * Mathf.Tau;
-        float distance = Mathf.Sqrt(_random.Randf()) * WanderRadius;
+        float distance = Mathf.Sqrt(_random.Randf()) * _wanderRadius;
         _targetPosition = _wanderCenter + Vector2.FromAngle(angle) * distance;
     }
 }
