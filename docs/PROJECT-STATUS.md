@@ -28,7 +28,7 @@ This is the single living status and handoff document. Keep it synchronized with
 | C# build | `dotnet build Game.csproj --configuration Release` | Existing main-branch CI passed before this standards change |
 | Godot solution build | `godot --headless --build-solutions --path . --quit` | Existing main-branch CI passed before this standards change |
 | Main scene smoke | `godot --headless --path . --quit-after 3` | Existing main-branch CI passed before this standards change |
-| New repository validators | `python tools/validate.py --base origin/main --head HEAD` | Pending PR CI |
+| New repository validators | `python tools/validate.py --base origin/main --head HEAD` | CI evidence tracked on PR #2; merge pending |
 | Manual editor/playtest | Open main scene and run | Not recorded in this handoff |
 
 ## Known limitations
