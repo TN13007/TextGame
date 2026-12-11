@@ -13,6 +13,9 @@ public partial class Main : Node2D
     private static readonly Color _gridLineColor = new(0.29f, 0.37f, 0.26f);
 
     private TileMapLayer _ground = null!;
+    private Line2D _cellHighlight = null!;
+    private Vector2I _hoveredCell;
+    private bool _hasHoveredCell;
 
     /// <summary>
     /// Called when the main scene enters the scene tree.
@@ -20,9 +23,36 @@ public partial class Main : Node2D
     public override void _Ready()
     {
         _ground = GetNode<TileMapLayer>("Ground");
+        _cellHighlight = GetNode<Line2D>("CellHighlight");
+        _cellHighlight.Visible = false;
+
         CreateGround();
 
         GD.Print("Orthogonal ground initialized.");
+    }
+
+    public override void _Process(double delta)
+    {
+        UpdateCellHighlight();
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (@event is not InputEventMouseButton mouseEvent ||
+            mouseEvent.ButtonIndex != MouseButton.Left ||
+            !mouseEvent.Pressed)
+        {
+            return;
+        }
+
+        UpdateCellHighlight();
+
+        if (!_hasHoveredCell)
+        {
+            return;
+        }
+
+        GD.Print($"Selected cell: ({_hoveredCell.X}, {_hoveredCell.Y})");
     }
 
     private void CreateGround()
@@ -65,5 +95,22 @@ public partial class Main : Node2D
                 _ground.SetCell(cell, sourceId, Vector2I.Zero);
             }
         }
+    }
+
+    private void UpdateCellHighlight()
+    {
+        Vector2 localMousePosition = _ground.ToLocal(GetGlobalMousePosition());
+        Vector2I cell = _ground.LocalToMap(localMousePosition);
+
+        _hasHoveredCell = _ground.GetCellSourceId(cell) != -1;
+        _cellHighlight.Visible = _hasHoveredCell;
+
+        if (!_hasHoveredCell)
+        {
+            return;
+        }
+
+        _hoveredCell = cell;
+        _cellHighlight.GlobalPosition = _ground.ToGlobal(_ground.MapToLocal(cell));
     }
 }
