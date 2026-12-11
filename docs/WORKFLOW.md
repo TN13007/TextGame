@@ -7,7 +7,7 @@ This document defines the end-to-end delivery process for this Godot C# project.
 Before changing anything:
 - Read README.md, CONTRIBUTING.md, AGENTS.md, this file and docs/PROJECT-STATUS.md.
 - Inspect branch, worktree, latest default-branch commit, open Issues and PRs.
-- Read only relevant product, design, architecture, testing and asset documents.
+- Read only relevant product, design, engineering, testing and asset documents. Use docs/CODING-STANDARDS.md, docs/PROJECT-STRUCTURE.md and docs/SCENE-STANDARDS.md as canonical engineering sources; use docs/VALIDATION.md for automated checks.
 - Inspect actual scripts, scenes, resources and tests. An Issue or unmerged PR is not proof of implementation.
 - If documentation and implementation disagree, verify against project data, code, tests or runtime.
 
@@ -35,13 +35,13 @@ Prefer the smallest vertical slice that proves a meaningful outcome. Avoid specu
 - Start from the latest default branch unless a dependency requires another base.
 - Use focused branch names and coherent commits.
 - Preserve unrelated user changes.
-- Follow existing Godot/C# conventions and resource ownership.
+- Follow docs/CODING-STANDARDS.md, docs/PROJECT-STRUCTURE.md and docs/SCENE-STANDARDS.md for Godot/C# conventions and resource ownership.
 - Validate external input at system boundaries.
 - Add/update tests with behavior changes.
 
 ## 5. Verify before review
 
-Run focused tests, the relevant full suite, C# build, Godot resource import, headless smoke checks and applicable validators. Open the editor and manually exercise changed gameplay when automation cannot establish behavior. Inspect the final diff for scope creep, broken resource references, generated files, secrets and stale documentation.
+Run the unified repository validator in docs/VALIDATION.md, focused tests, C# build, Godot resource import and headless smoke checks. Open the editor and manually exercise changed gameplay when automation cannot establish behavior. Inspect the final diff for scope creep, broken resource references, generated files, secrets and stale documentation.
 
 Record exact commands, commit SHA, environment and observed results. Report Passed, Failed, Blocked, Skipped or Not run. A successful build is not proof that a feature behaves correctly.
 
