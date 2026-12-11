@@ -21,11 +21,18 @@ env:
 
 jobs:
   validate:
-    name: Import, build and smoke test
+    name: Repository validation and Godot smoke checks
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Set up .NET SDK
         uses: actions/setup-dotnet@v4
@@ -41,6 +48,7 @@ jobs:
 
       - name: Verify toolchain
         run: |
+          python --version
           dotnet --version
           godot --version
 
@@ -55,3 +63,26 @@ jobs:
 
       - name: Smoke test main scene
         run: godot --headless --path . --quit-after 3
+
+      - name: Run unified repository validation
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: |
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            base="$PR_BASE_SHA"
+            branch="$HEAD_BRANCH"
+            branch_check="--check-branch"
+          else
+            base="$PUSH_BEFORE_SHA"
+            branch=""
+            branch_check=""
+          fi
+          if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
+            base="$(git rev-parse "$HEAD_SHA^")"
+          fi
+          python tools/validate.py --base "$base" --head "$HEAD_SHA" --branch "$branch" $branch_check
