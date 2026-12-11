@@ -13,6 +13,7 @@ public partial class Citizen : CharacterBody2D
 
     private readonly RandomNumberGenerator _random = new();
 
+    private AnimatedSprite2D _visual = null!;
     private Vector2 _wanderCenter;
     private Vector2 _targetPosition;
     private float _waitTimeRemaining;
@@ -27,13 +28,10 @@ public partial class Citizen : CharacterBody2D
     public override void _Ready()
     {
         _random.Randomize();
+        _visual = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
+        ConfigureVisual();
+
         _wanderCenter = GlobalPosition;
-
-        if (SpriteTexture is not null)
-        {
-            GetNode<Sprite2D>("Sprite2D").Texture = SpriteTexture;
-        }
-
         ChooseRandomTarget();
     }
 
@@ -59,13 +57,57 @@ public partial class Citizen : CharacterBody2D
         if (GlobalPosition.DistanceSquaredTo(_targetPosition) <= _arrivalDistance * _arrivalDistance)
         {
             Velocity = Vector2.Zero;
+            _visual.Stop();
             _waitTimeRemaining = _random.RandfRange(_minimumWaitTime, _maximumWaitTime);
             _isWaiting = true;
             return;
         }
 
-        Velocity = GlobalPosition.DirectionTo(_targetPosition) * _movementSpeed;
+        Vector2 direction = GlobalPosition.DirectionTo(_targetPosition);
+        Velocity = direction * _movementSpeed;
+        UpdateVisual(direction);
         MoveAndSlide();
+    }
+
+    private void ConfigureVisual()
+    {
+        Texture2D? spriteTexture = SpriteTexture;
+        SpriteFrames? sourceFrames = _visual.SpriteFrames;
+
+        if (spriteTexture is null || sourceFrames is null)
+        {
+            return;
+        }
+
+        SpriteFrames spriteFrames = (SpriteFrames)sourceFrames.Duplicate(true);
+
+        foreach (string animationName in spriteFrames.GetAnimationNames())
+        {
+            int frameCount = spriteFrames.GetFrameCount(animationName);
+
+            for (int frameIndex = 0; frameIndex < frameCount; frameIndex++)
+            {
+                if (spriteFrames.GetFrameTexture(animationName, frameIndex) is AtlasTexture atlasTexture)
+                {
+                    atlasTexture.Atlas = spriteTexture;
+                }
+            }
+        }
+
+        _visual.SpriteFrames = spriteFrames;
+    }
+
+    private void UpdateVisual(Vector2 direction)
+    {
+        bool isMovingHorizontally = Mathf.Abs(direction.X) >= Mathf.Abs(direction.Y);
+        string animation = isMovingHorizontally ? "walk_right" : "walk_down";
+
+        _visual.FlipH = isMovingHorizontally && direction.X < 0.0f;
+
+        if (!_visual.IsPlaying() || _visual.Animation != animation)
+        {
+            _visual.Play(animation);
+        }
     }
 
     private void ChooseRandomTarget()
