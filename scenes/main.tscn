@@ -8,12 +8,12 @@
 [ext_resource type="Script" path="res://scripts/structures/StructurePlacementController.cs" id="6_structure_placement"]
 [ext_resource type="Resource" path="res://resources/structures/placeholder_structure.tres" id="7_structure_definition"]
 
-[node name="Main" type="Node2D"]
+[node name="Main" type="Node2D" node_paths=PackedStringArray("GroundLayer", "CellHighlight", "StructurePlacementControllerNode")]
 z_index = 0
 script = ExtResource("1_main")
-GroundLayerPath = NodePath("Ground")
-CellHighlightPath = NodePath("CellHighlight")
-StructurePlacementControllerPath = NodePath("StructurePlacementController")
+GroundLayer = NodePath("Ground")
+CellHighlight = NodePath("CellHighlight")
+StructurePlacementControllerNode = NodePath("StructurePlacementController")
 
 [node name="Ground" type="TileMapLayer" parent="."]
 z_index = 0
@@ -23,10 +23,10 @@ texture_filter = 1
 [node name="PlacedStructures" type="Node2D" parent="."]
 z_index = 10
 
-[node name="StructurePlacementController" type="Node" parent="."]
+[node name="StructurePlacementController" type="Node" parent="." node_paths=PackedStringArray("GroundLayer", "PlacedStructuresRoot")]
 script = ExtResource("6_structure_placement")
-GroundLayerPath = NodePath("../Ground")
-PlacedStructuresRootPath = NodePath("../PlacedStructures")
+GroundLayer = NodePath("../Ground")
+PlacedStructuresRoot = NodePath("../PlacedStructures")
 DefaultStructureDefinition = ExtResource("7_structure_definition")
 
 [node name="CellHighlight" type="Line2D" parent="."]
