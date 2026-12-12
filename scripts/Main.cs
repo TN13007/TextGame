@@ -13,7 +13,9 @@ public partial class Main : Node2D
     private static readonly Color _gridLineColor = new(0.29f, 0.37f, 0.26f);
 
     private TileMapLayer _ground = null!;
+    private Node2D _buildings = null!;
     private Line2D _cellHighlight = null!;
+    private PackedScene? _buildingScene;
     private Vector2I _hoveredCell;
     private bool _hasHoveredCell;
 
@@ -23,8 +25,16 @@ public partial class Main : Node2D
     public override void _Ready()
     {
         _ground = GetNode<TileMapLayer>("Ground");
+        _buildings = GetNode<Node2D>("Buildings");
         _cellHighlight = GetNode<Line2D>("CellHighlight");
         _cellHighlight.Visible = false;
+        _buildingScene = GD.Load<PackedScene>("res://scenes/building.tscn");
+
+        if (_buildingScene is null)
+        {
+            GD.PushError("Failed to load building scene.");
+            return;
+        }
 
         CreateGround();
 
@@ -53,6 +63,7 @@ public partial class Main : Node2D
         }
 
         GD.Print($"Selected cell: ({_hoveredCell.X}, {_hoveredCell.Y})");
+        PlaceBuilding(_hoveredCell);
     }
 
     private void CreateGround()
@@ -112,5 +123,17 @@ public partial class Main : Node2D
 
         _hoveredCell = cell;
         _cellHighlight.GlobalPosition = _ground.ToGlobal(_ground.MapToLocal(cell));
+    }
+
+    private void PlaceBuilding(Vector2I cell)
+    {
+        if (_buildingScene is null)
+        {
+            return;
+        }
+
+        Node2D building = _buildingScene.Instantiate<Node2D>();
+        _buildings.AddChild(building);
+        building.GlobalPosition = _ground.ToGlobal(_ground.MapToLocal(cell));
     }
 }
