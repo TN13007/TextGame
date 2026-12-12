@@ -57,7 +57,6 @@ Buildings and Citizens currently share Z Index 10. The Buildings layer is earlie
 - The ground grid is a flat runtime-generated placeholder, not final terrain art or an editor-authored map layout.
 - Occupied-cell tracking is an in-memory `HashSet<Vector2I>`; it is not persisted and does not discover buildings placed directly in the scene editor.
 - Buildings are single-cell visual placeholders; no footprint, collision, construction time or resource cost exists.
-- Buildings are single-cell visual placeholders; no footprint, collision, construction time or resource cost exists.
 - Citizen movement remains a prototype without navigation or obstacle avoidance.
 - CI headless checks do not verify visual quality, sorting, movement feel or animation.
 
