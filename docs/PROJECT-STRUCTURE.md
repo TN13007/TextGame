@@ -25,7 +25,7 @@ A scene owns its own player-facing composition and node wiring. Reusable compone
 - During rapid prototyping, a new behavior may temporarily be implemented in `Main.cs` to prove the input-to-outcome loop. Once the behavior is understood and accepted, move it into a feature-owned script and leave only scene-level coordination in `Main.cs`.
 - `Main` is not a permanent global gameplay manager. A feature controller owns the runtime nodes in its assigned container and is responsible for creating, registering, looking up and removing those nodes.
 - Wire scene nodes and reusable Resources through exported properties in the owning `.tscn` or `.tres`. Avoid hard-coded resource paths and repeated string-based lookups inside gameplay methods when serialized references can express the dependency.
-- Keep each feature's runtime node ownership explicit. For example, `StructurePlacementController` manages instances beneath `PlacedStructures`; `Main` composes that controller and the container in the root scene.
+- Keep each feature's runtime node ownership explicit. For example, `StructurePlacementController` is a `Node2D` that manages placed instances as its own children. `Main` composes the controller and passes its `GroundLayer` dependency during initialization.
 
 This permits fast experimentation without allowing the root script to accumulate permanent feature logic.
 
