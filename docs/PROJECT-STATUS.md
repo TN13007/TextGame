@@ -55,7 +55,7 @@ During rapid development, a new player-facing behavior may be prototyped tempora
 
 | Check | Evidence | Current result |
 |---|---|---|
-| Godot C# CI | Run #40 on head `3d98157` | Passed: import, Release build, solution generation, main-scene smoke and unified validators. A new run is required after the final review fixes. |
+| Godot C# CI | Run #43 on head `47b1ad6` | Passed: import, Release build, solution generation, main-scene smoke and unified validators after the final review code fixes. |
 | Structure placement/removal playtest | Owner-tested: place, reject occupied cell, remove, rebuild and click outside the grid | Passed, confirmed 2026-12-12 |
 | Citizen movement and draw order | Main-scene playtest | Passed, confirmed by project owner 2026-12-12 |
 
