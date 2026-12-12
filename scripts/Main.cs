@@ -13,22 +13,22 @@ public partial class Main : Node2D
     private static readonly Color _gridLineColor = new(0.29f, 0.37f, 0.26f);
 
     /// <summary>
-    /// Gets or sets the scene path to the ground layer.
+    /// Gets or sets the ground layer used by the world.
     /// </summary>
     [Export]
-    public NodePath GroundLayerPath { get; set; } = new("Ground");
+    public TileMapLayer? GroundLayer { get; set; }
 
     /// <summary>
-    /// Gets or sets the scene path to the hover highlight node.
+    /// Gets or sets the cell hover highlight node.
     /// </summary>
     [Export]
-    public NodePath CellHighlightPath { get; set; } = new("CellHighlight");
+    public Line2D? CellHighlight { get; set; }
 
     /// <summary>
-    /// Gets or sets the scene path to the structure placement controller.
+    /// Gets or sets the controller that owns structure placement and removal.
     /// </summary>
     [Export]
-    public NodePath StructurePlacementControllerPath { get; set; } = new("StructurePlacementController");
+    public StructurePlacementController? StructurePlacementControllerNode { get; set; }
 
     private TileMapLayer _ground = null!;
     private Line2D _cellHighlight = null!;
@@ -42,28 +42,17 @@ public partial class Main : Node2D
     /// </summary>
     public override void _Ready()
     {
-        if (GroundLayerPath.IsEmpty ||
-            CellHighlightPath.IsEmpty ||
-            StructurePlacementControllerPath.IsEmpty)
+        if (GroundLayer is null ||
+            CellHighlight is null ||
+            StructurePlacementControllerNode is null)
         {
-            GD.PushError("Main requires non-empty GroundLayerPath, CellHighlightPath and StructurePlacementControllerPath values.");
+            GD.PushError("Main requires GroundLayer, CellHighlight and StructurePlacementControllerNode references.");
             return;
         }
 
-        TileMapLayer? ground = GetNodeOrNull<TileMapLayer>(GroundLayerPath);
-        Line2D? cellHighlight = GetNodeOrNull<Line2D>(CellHighlightPath);
-        StructurePlacementController? structurePlacementController =
-            GetNodeOrNull<StructurePlacementController>(StructurePlacementControllerPath);
-
-        if (ground is null || cellHighlight is null || structurePlacementController is null)
-        {
-            GD.PushError("Main could not resolve one or more exported scene node paths. Check the Main scene Inspector values.");
-            return;
-        }
-
-        _ground = ground;
-        _cellHighlight = cellHighlight;
-        _structurePlacementController = structurePlacementController;
+        _ground = GroundLayer;
+        _cellHighlight = CellHighlight;
+        _structurePlacementController = StructurePlacementControllerNode;
         _cellHighlight.Visible = false;
         _isInitialized = true;
 
