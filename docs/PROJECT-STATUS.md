@@ -36,7 +36,7 @@ This is the single living status and handoff document. Keep it synchronized with
 | Citizen | 10 | Citizen body and its visual child |
 | CellHighlight | 20 | Hovered cell outline |
 
-Placed structures and Citizens currently share Z Index 10. The PlacedStructures layer is earlier in the scene tree, so Citizens are drawn after it. This is temporary prototype ordering; a later 3/4 world may need Y-sorting or a more specific foreground/background arrangement. Do not infer final structure sorting from these values.
+Placed structures and Citizens currently share Z Index 10. The StructurePlacementController node is earlier in the scene tree, so Citizens are drawn after its placed structures. This is temporary prototype ordering; a later 3/4 world may need Y-sorting or a more specific foreground/background arrangement. Do not infer final structure sorting from these values.
 
 ## Structure placement architecture
 
