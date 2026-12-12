@@ -132,10 +132,11 @@ public partial class StructurePlacementController : Node
             return false;
         }
 
+        string displayName = placedStructure.Definition.DisplayName;
         UnregisterOccupiedCells(placedStructure);
         placedStructure.QueueFree();
 
-        GD.Print($"Removed {placedStructure.Definition.DisplayName} from cell: ({cell.X}, {cell.Y}).");
+        GD.Print($"Removed {displayName} from cell: ({cell.X}, {cell.Y}).");
         return true;
     }
 
