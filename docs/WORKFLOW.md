@@ -31,7 +31,7 @@ Prefer the smallest vertical slice that proves a meaningful outcome. Avoid specu
 
 ### Prototype in Main, then extract
 
-For a short experiment, it is acceptable to prototype a new interaction in `Main.cs` so the input, state change and visible result can be tested in one place. Once the behavior is understood and accepted, extract it into a script owned by the relevant feature. Keep `Main` as the root-scene composition and input-routing point; do not leave feature rules, per-instance state or feature-specific node registries in it. The feature controller should own the runtime nodes in its assigned scene container and expose focused operations to the root scene.
+For a short experiment, it is acceptable to prototype a new interaction in `Main.cs` so the input, state change and visible result can be tested in one place. Once the behavior is understood and accepted, extract it into a script owned by the relevant feature. Keep `Main` as the root-scene composition and input-routing point; do not leave feature rules, per-instance state or feature-specific node registries in it. The feature controller should own the runtime nodes beneath its own scene-tree node and expose focused operations to the root scene. The root scene passes required shared-node references through explicit initialization.
 
 ## 4. Branch and implement
 
