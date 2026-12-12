@@ -30,6 +30,6 @@ public partial class PlacedStructure : Node2D
         Definition = definition;
         OriginCell = originCell;
         Footprint = definition.Footprint;
-        Name = definition.DefinitionId;
+        Name = $"{definition.DefinitionId}_{originCell.X}_{originCell.Y}";
     }
 }
