@@ -42,9 +42,9 @@ public partial class Main : Node2D
     /// </summary>
     public override void _Ready()
     {
-        if (GroundLayerPath.IsEmpty() ||
-            CellHighlightPath.IsEmpty() ||
-            StructurePlacementControllerPath.IsEmpty())
+        if (GroundLayerPath.IsEmpty ||
+            CellHighlightPath.IsEmpty ||
+            StructurePlacementControllerPath.IsEmpty)
         {
             GD.PushError("Main requires non-empty GroundLayerPath, CellHighlightPath and StructurePlacementControllerPath values.");
             return;
