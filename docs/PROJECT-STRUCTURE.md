@@ -23,7 +23,7 @@ A scene owns its own player-facing composition and node wiring. Reusable compone
 - `Main.tscn` is the world composition root. It defines the top-level node tree, visual layers and feature-controller nodes.
 - `Main.cs` initializes root-scene behavior, handles world-level input and forwards player intent to the feature that owns the requested behavior.
 - During rapid prototyping, a new behavior may temporarily be implemented in `Main.cs` to prove the input-to-outcome loop. Once the behavior is understood and accepted, move it into a feature-owned script and leave only scene-level coordination in `Main.cs`.
-- `Main` is not a permanent global gameplay manager. A feature controller owns the runtime nodes in its assigned container and is responsible for creating, registering, looking up and removing those nodes.
+- `Main` is not a permanent global gameplay manager. A feature controller owns runtime nodes beneath its own scene-tree node and is responsible for creating, registering, looking up and removing those nodes.
 - Wire scene nodes and reusable Resources through exported properties in the owning `.tscn` or `.tres`. Avoid hard-coded resource paths and repeated string-based lookups inside gameplay methods when serialized references can express the dependency.
 - Keep each feature's runtime node ownership explicit. For example, `StructurePlacementController` is a `Node2D` that manages placed instances as its own children. `Main` composes the controller and passes its `GroundLayer` dependency during initialization.
 
