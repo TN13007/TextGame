@@ -35,7 +35,7 @@ public partial class StructurePlacementController : Node
     /// </summary>
     public override void _Ready()
     {
-        if (GroundLayerPath.IsEmpty() || PlacedStructuresRootPath.IsEmpty())
+        if (GroundLayerPath.IsEmpty || PlacedStructuresRootPath.IsEmpty)
         {
             GD.PushError("StructurePlacementController requires non-empty GroundLayerPath and PlacedStructuresRootPath values.");
             return;
