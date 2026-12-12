@@ -12,9 +12,28 @@ public partial class Main : Node2D
     private static readonly Color _groundColor = new(0.34f, 0.43f, 0.30f);
     private static readonly Color _gridLineColor = new(0.29f, 0.37f, 0.26f);
 
+    /// <summary>
+    /// Gets or sets the scene path to the ground layer.
+    /// </summary>
+    [Export]
+    public NodePath GroundLayerPath { get; set; } = new("Ground");
+
+    /// <summary>
+    /// Gets or sets the scene path to the hover highlight node.
+    /// </summary>
+    [Export]
+    public NodePath CellHighlightPath { get; set; } = new("CellHighlight");
+
+    /// <summary>
+    /// Gets or sets the scene path to the structure placement controller.
+    /// </summary>
+    [Export]
+    public NodePath StructurePlacementControllerPath { get; set; } = new("StructurePlacementController");
+
     private TileMapLayer _ground = null!;
     private Line2D _cellHighlight = null!;
     private StructurePlacementController _structurePlacementController = null!;
+    private bool _isInitialized;
     private Vector2I _hoveredCell;
     private bool _hasHoveredCell;
 
@@ -23,10 +42,30 @@ public partial class Main : Node2D
     /// </summary>
     public override void _Ready()
     {
-        _ground = GetNode<TileMapLayer>("Ground");
-        _cellHighlight = GetNode<Line2D>("CellHighlight");
-        _structurePlacementController = GetNode<StructurePlacementController>("StructurePlacementController");
+        if (GroundLayerPath.IsEmpty() ||
+            CellHighlightPath.IsEmpty() ||
+            StructurePlacementControllerPath.IsEmpty())
+        {
+            GD.PushError("Main requires non-empty GroundLayerPath, CellHighlightPath and StructurePlacementControllerPath values.");
+            return;
+        }
+
+        TileMapLayer? ground = GetNodeOrNull<TileMapLayer>(GroundLayerPath);
+        Line2D? cellHighlight = GetNodeOrNull<Line2D>(CellHighlightPath);
+        StructurePlacementController? structurePlacementController =
+            GetNodeOrNull<StructurePlacementController>(StructurePlacementControllerPath);
+
+        if (ground is null || cellHighlight is null || structurePlacementController is null)
+        {
+            GD.PushError("Main could not resolve one or more exported scene node paths. Check the Main scene Inspector values.");
+            return;
+        }
+
+        _ground = ground;
+        _cellHighlight = cellHighlight;
+        _structurePlacementController = structurePlacementController;
         _cellHighlight.Visible = false;
+        _isInitialized = true;
 
         CreateGround();
 
@@ -35,11 +74,21 @@ public partial class Main : Node2D
 
     public override void _Process(double delta)
     {
+        if (!_isInitialized)
+        {
+            return;
+        }
+
         UpdateCellHighlight();
     }
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (!_isInitialized)
+        {
+            return;
+        }
+
         if (@event is not InputEventMouseButton mouseEvent ||
             !mouseEvent.Pressed ||
             (mouseEvent.ButtonIndex != MouseButton.Left &&
