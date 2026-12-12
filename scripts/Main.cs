@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 /// <summary>
@@ -16,6 +17,7 @@ public partial class Main : Node2D
     private Node2D _buildings = null!;
     private Line2D _cellHighlight = null!;
     private PackedScene? _buildingScene;
+    private readonly HashSet<Vector2I> _occupiedCells = new();
     private Vector2I _hoveredCell;
     private bool _hasHoveredCell;
 
@@ -131,9 +133,17 @@ public partial class Main : Node2D
             return;
         }
 
+        if (_occupiedCells.Contains(cell))
+        {
+            GD.Print($"Cannot build at cell: ({cell.X}, {cell.Y}). Cell is occupied.");
+            return;
+        }
+
         Node2D building = _buildingScene.Instantiate<Node2D>();
         _buildings.AddChild(building);
         building.GlobalPosition = _ground.ToGlobal(_ground.MapToLocal(cell));
+
+        _occupiedCells.Add(cell);
         GD.Print($"Built at cell: ({cell.X}, {cell.Y})");
     }
 }
