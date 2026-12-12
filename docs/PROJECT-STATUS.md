@@ -3,7 +3,7 @@
 This is the single living status and handoff document. Keep it synchronized with the latest verified default-branch state; work on an open PR is proposed work, not merged implementation.
 
 **Project:** TextGame  
-**Status:** Citizen movement merged; orthogonal ground, cell selection and first building-placement prototype in progress  
+**Status:** Citizen movement is merged; orthogonal world and data-driven structure placement are in progress  
 **Last reviewed:** 2026-12-12  
 **Default branch:** main
 
@@ -17,51 +17,60 @@ This is the single living status and handoff document. Keep it synchronized with
 
 ## Current milestone
 
-- **Milestone:** Establish an Orthogonal world surface and prove basic building placement on selected cells.
-- **Active work:** [Issue #6 — orthogonal ground grid, cell selection and first building placement](https://github.com/TN13007/TextGame/issues/6), branch `feat/6-orthogonal-ground-grid`, proposed in [PR #7](https://github.com/TN13007/TextGame/pull/7).
-- **MUST:** Show a 32-column × 18-row Orthogonal grid with 32×32 pixel cells; make the ground/building/citizen/highlight draw order explicit; highlight the cell under the pointer; place one gray placeholder building at the center of a clicked valid cell.
-- **MUST:** Track occupied cells and reject a placement attempt when the target cell already contains a building.
-- **WON'T:** Add resource costs, multiple building types, a construction selection UI, multi-cell footprints, Tile class per cell, GridManager, BuildingManager or a general construction framework in this slice.
+- **Milestone:** Establish an Orthogonal world grid and a small, data-driven structure placement workflow.
+- **Active work:** [Issue #6 — orthogonal grid and data-driven structure placement](https://github.com/TN13007/TextGame/issues/6), branch `feat/6-orthogonal-ground-grid`, proposed in [PR #7](https://github.com/TN13007/TextGame/pull/7).
+- **MUST:** Show a 32-column × 18-row Orthogonal grid with 32×32 pixel cells; make Ground, PlacedStructures, Citizen and CellHighlight draw order explicit; highlight the cell under the pointer.
+- **MUST:** Left-click a valid empty cell to place the configured structure; right-click any occupied cell to remove its structure.
+- **MUST:** Reject placement when any cell in the structure footprint is outside the ground or already occupied.
+- **MUST:** Store structure type data in a reusable Resource instead of hard-coded PackedScene paths and per-type constants in `Main.cs`.
+- **MUST:** Keep `Main.cs` as the root-scene composition and input-routing point; keep structure creation, removal and occupancy lookup in the structure feature.
+- **WON'T:** Add construction selection UI, saving/loading, health, production, influence effects, upgrades or combat behavior in this slice.
+- **WON'T:** Add GridManager, BuildingManager or a universal construction framework.
 
 ## Draw order
 
 | Layer | Z Index | Responsibility |
 |---|---:|---|
 | Ground | 0 | Orthogonal ground cells |
-| Buildings | 10 | Placeholder building instances |
+| PlacedStructures | 10 | Runtime structure instances |
 | Citizen | 10 | Citizen body and its visual child |
 | CellHighlight | 20 | Hovered cell outline |
 
-Buildings and Citizens currently share Z Index 10. The Buildings layer is earlier in the scene tree, so Citizens are drawn after it. This is only a temporary prototype ordering; a later 3/4 building scene may need Y-sorting or a more specific foreground/background arrangement. Do not infer final building sorting from these values.
+Placed structures and Citizens currently share Z Index 10. The PlacedStructures layer is earlier in the scene tree, so Citizens are drawn after it. This is temporary prototype ordering; a later 3/4 world may need Y-sorting or a more specific foreground/background arrangement. Do not infer final structure sorting from these values.
 
-## Building placement prototype
+## Structure placement architecture
 
-- `scenes/building.tscn` contains a simple gray 24×24 Polygon2D centered on its Node2D origin.
-- `Main.cs` loads the scene once during `_Ready()`.
-- A left click on a valid ground cell asks `PlaceBuilding(Vector2I cell)` to create the Building under the `Buildings` node and position its global origin at the ground cell center using `MapToLocal()`.
-- `Main` stores occupied cell coordinates in a `HashSet<Vector2I>`. `PlaceBuilding()` checks `Contains(cell)` before instantiating; an occupied cell prints a rejection message and returns without creating another node.
-- After a new instance has been added and positioned successfully, its cell is added to `_occupiedCells`, then the success message is printed.
-- Occupancy is runtime-only and starts empty when the main scene is initialized. The current prototype tracks one cell per building; it does not account for authored/pre-placed buildings or multi-cell footprints.
+- `resources/structures/placeholder_structure.tres` is the authored `StructureDefinition`. It contains a stable ID, display name, PackedScene reference and grid footprint. The current placeholder footprint is 1×1.
+- `scenes/structures/placeholder_structure.tscn` is the visual/runtime scene. Its root is a `PlacedStructure` Node with a gray 24×24 Polygon2D.
+- `scripts/structures/StructureDefinition.cs` defines reusable type data. Shared definition Resources describe the type and must not hold mutable per-instance state.
+- `scripts/structures/PlacedStructure.cs` represents one placed instance and stores its definition, origin cell and a footprint snapshot.
+- `scripts/structures/StructurePlacementController.cs` owns placement, removal and cell lookup. Its `Dictionary<Vector2I, PlacedStructure>` maps every occupied cell to the instance occupying it.
+- Public operations are `TryPlaceStructure()`, `TryRemoveStructure()` and `TryGetStructureAtCell()`. The placement controller can receive a different `StructureDefinition` later, so selecting additional structure types will not require hard-coded scene paths in `Main.cs`.
+- `Main.cs` creates the ground grid, updates the hover highlight and forwards left/right clicks. It no longer loads or instantiates structure scenes and does not own the occupied-cell dictionary.
+- `Main.tscn` wires the Ground node, PlacedStructures container, controller and default definition through serialized scene/resource references.
 
-## Verification baseline
+During rapid development, a new player-facing behavior may be prototyped temporarily in `Main.cs`; after the behavior is understood and accepted, move it to the feature-owned script. See [Project Structure](PROJECT-STRUCTURE.md) and [Working Workflow](WORKFLOW.md).
 
-| Check | Command / evidence | Current result |
+## Verification
+
+| Check | Evidence | Current result |
 |---|---|---|
-| Citizen movement CI | Godot C# CI on merged PR #5 head `90f79f6` | Passed |
-| Main branch after PR #5 | Merge commit `357a3b1` | CI passed |
-| Ground, placement and occupancy CI | PR #7 latest head after occupancy tracking | Pending verification on the latest head |
-| Manual editor/playtest | Build on an empty cell, click it again, build on another cell, then click outside the grid | Required; not yet recorded |
+| Previous placement/occupancy CI | Godot C# CI run #26 on prior head `8d8b1c7` | Passed |
+| Data-driven structure refactor CI | GitHub Actions on the latest PR #7 head | Pending |
+| Manual editor/playtest | Left-click place, left-click occupied cell, right-click remove, place again, click outside the grid | Required for this refactor; not yet recorded |
+| Citizen movement regression | Main-scene playtest after the refactor | Required; not yet recorded |
 
 ## Known limitations
 
-- The ground grid is a flat runtime-generated placeholder, not final terrain art or an editor-authored map layout.
-- Occupied-cell tracking is an in-memory `HashSet<Vector2I>`; it is not persisted and does not discover buildings placed directly in the scene editor.
-- Buildings are single-cell visual placeholders; no footprint, collision, construction time or resource cost exists.
-- Citizen movement remains a prototype without navigation or obstacle avoidance.
+- Ground appearance and grid dimensions are still prototype configuration in `Main.cs`; this refactor moves structure type configuration into Resources, not every world setting.
+- Occupancy is runtime-only and starts empty when the scene is initialized. Structures authored directly into the scene are not registered automatically.
+- The default definition currently describes one placeholder structure type. There is no structure selection UI.
+- Structure definitions contain only identity, scene and footprint data. Per-instance health, level, influence, production and upgrade state will be added with their gameplay behavior.
 - CI headless checks do not verify visual quality, sorting, movement feel or animation.
 
 ## Next handoff
 
-- **Next action:** Open the main scene in Godot 4.7.2 .NET. Click an empty cell, click the same cell again, click a different empty cell, then click outside the grid.
-- **Expected result:** The first click creates one gray placeholder and prints `Built at cell: (column, row)`; the repeated click prints `Cannot build at cell: (column, row). Cell is occupied.` and creates no additional instance; a different empty cell accepts a building; an outside click does nothing.
-- **Owner decision required:** Visual acceptance of building size/color and its draw order relative to Citizens remains a project-owner decision.
+- **Next action:** Open the main scene in Godot 4.7.2 .NET. Left-click an empty cell, left-click the same cell again, right-click the placed structure, left-click the freed cell again, then click outside the grid.
+- **Expected result:** The first left-click places one placeholder; the repeated left-click is rejected; right-click removes it and releases its occupied cell; the next left-click can place it again; an outside click does nothing.
+- **Also verify:** Citizens still wander and remain visible with the current draw order.
+- **Owner decision required:** Visual acceptance of structure size/color and draw order relative to Citizens remains a project-owner decision.
