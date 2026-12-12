@@ -1,15 +1,169 @@
 using Godot;
 
 /// <summary>
-/// Entry point for the citizen movement prototype.
+/// Composes the world scene and forwards player input to its feature controllers.
 /// </summary>
 public partial class Main : Node2D
 {
+    private static readonly int _tileSize = 32;
+    private static readonly int _groundColumns = 32;
+    private static readonly int _groundRows = 18;
+
+    private static readonly Color _groundColor = new(0.34f, 0.43f, 0.30f);
+    private static readonly Color _gridLineColor = new(0.29f, 0.37f, 0.26f);
+
+    /// <summary>
+    /// Gets or sets the ground layer used by the world.
+    /// </summary>
+    [Export]
+    public TileMapLayer? GroundLayer { get; set; }
+
+    /// <summary>
+    /// Gets or sets the cell hover highlight node.
+    /// </summary>
+    [Export]
+    public Line2D? CellHighlight { get; set; }
+
+    /// <summary>
+    /// Gets or sets the controller that owns structure placement and removal.
+    /// </summary>
+    [Export]
+    public StructurePlacementController? StructurePlacementControllerNode { get; set; }
+
+    private TileMapLayer _ground = null!;
+    private Line2D _cellHighlight = null!;
+    private StructurePlacementController _structurePlacementController = null!;
+    private bool _isInitialized;
+    private Vector2I _hoveredCell;
+    private bool _hasHoveredCell;
+
     /// <summary>
     /// Called when the main scene enters the scene tree.
     /// </summary>
     public override void _Ready()
     {
-        GD.Print("Citizen movement prototype initialized.");
+        if (GroundLayer is null ||
+            CellHighlight is null ||
+            StructurePlacementControllerNode is null)
+        {
+            GD.PushError("Main requires GroundLayer, CellHighlight and StructurePlacementControllerNode references.");
+            return;
+        }
+
+        _ground = GroundLayer;
+        _cellHighlight = CellHighlight;
+        _structurePlacementController = StructurePlacementControllerNode;
+        _cellHighlight.Visible = false;
+
+        CreateGround();
+
+        if (!_structurePlacementController.Initialize(_ground))
+        {
+            return;
+        }
+
+        _isInitialized = true;
+        GD.Print("Orthogonal ground initialized.");
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!_isInitialized)
+        {
+            return;
+        }
+
+        UpdateCellHighlight();
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (!_isInitialized)
+        {
+            return;
+        }
+
+        if (@event is not InputEventMouseButton mouseEvent ||
+            !mouseEvent.Pressed ||
+            (mouseEvent.ButtonIndex != MouseButton.Left &&
+            mouseEvent.ButtonIndex != MouseButton.Right))
+        {
+            return;
+        }
+
+        UpdateCellHighlight();
+
+        if (!_hasHoveredCell)
+        {
+            return;
+        }
+
+        if (mouseEvent.ButtonIndex == MouseButton.Left)
+        {
+            _structurePlacementController.TryPlaceStructure(_hoveredCell);
+        }
+        else
+        {
+            _structurePlacementController.TryRemoveStructure(_hoveredCell);
+        }
+    }
+
+    private void CreateGround()
+    {
+        Image tileImage = Image.CreateEmpty(_tileSize, _tileSize, false, Image.Format.Rgba8);
+
+        for (int y = 0; y < _tileSize; y++)
+        {
+            for (int x = 0; x < _tileSize; x++)
+            {
+                bool isGridLine = x == 0 || y == 0 || x == _tileSize - 1 || y == _tileSize - 1;
+                Color color = isGridLine ? _gridLineColor : _groundColor;
+                tileImage.SetPixel(x, y, color);
+            }
+        }
+
+        ImageTexture tileTexture = ImageTexture.CreateFromImage(tileImage);
+
+        TileSet tileSet = new()
+        {
+            TileSize = new Vector2I(_tileSize, _tileSize)
+        };
+
+        TileSetAtlasSource atlasSource = new()
+        {
+            Texture = tileTexture,
+            TextureRegionSize = new Vector2I(_tileSize, _tileSize)
+        };
+
+        atlasSource.CreateTile(Vector2I.Zero);
+
+        int sourceId = tileSet.AddSource(atlasSource);
+        _ground.TileSet = tileSet;
+
+        for (int row = 0; row < _groundRows; row++)
+        {
+            for (int column = 0; column < _groundColumns; column++)
+            {
+                Vector2I cell = new(column, row);
+                _ground.SetCell(cell, sourceId, Vector2I.Zero);
+            }
+        }
+    }
+
+    private void UpdateCellHighlight()
+    {
+        Vector2 localMousePosition = _ground.ToLocal(GetGlobalMousePosition());
+        Vector2I cell = _ground.LocalToMap(localMousePosition);
+
+        _hasHoveredCell = _ground.GetCellSourceId(cell) != -1;
+        _cellHighlight.Visible = _hasHoveredCell;
+
+        if (!_hasHoveredCell)
+        {
+            return;
+        }
+
+        _hoveredCell = cell;
+        _cellHighlight.GlobalPosition = _ground.ToGlobal(_ground.MapToLocal(cell));
     }
 }
