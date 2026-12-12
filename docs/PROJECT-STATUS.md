@@ -32,7 +32,7 @@ This is the single living status and handoff document. Keep it synchronized with
 | Layer | Z Index | Responsibility |
 |---|---:|---|
 | Ground | 0 | Orthogonal ground cells |
-| PlacedStructures | 10 | Runtime structure instances |
+| StructurePlacementController | 10 | Runtime structure instances as controller children |
 | Citizen | 10 | Citizen body and its visual child |
 | CellHighlight | 20 | Hovered cell outline |
 
@@ -44,10 +44,10 @@ Placed structures and Citizens currently share Z Index 10. The PlacedStructures 
 - `scenes/structures/placeholder_structure.tscn` is the visual/runtime scene. Its root is a `PlacedStructure` Node with a gray 24×24 Polygon2D.
 - `scripts/structures/StructureDefinition.cs` defines reusable type data. Shared definition Resources describe the type and must not hold mutable per-instance state.
 - `scripts/structures/PlacedStructure.cs` represents one placed instance and stores its definition, origin cell and a footprint snapshot.
-- `scripts/structures/StructurePlacementController.cs` owns placement, removal and cell lookup. Its `Dictionary<Vector2I, PlacedStructure>` maps every occupied cell to the instance occupying it.
+- `scripts/structures/StructurePlacementController.cs` is a `Node2D` that owns placement, removal and cell lookup. Its `Dictionary<Vector2I, PlacedStructure>` maps every occupied cell to the instance occupying it; placed instances are children of the controller.
 - Public operations are `TryPlaceStructure()`, `TryRemoveStructure()` and `TryGetStructureAtCell()`. The placement controller can receive a different `StructureDefinition` later, so selecting additional structure types will not require hard-coded scene paths in `Main.cs`.
 - `Main.cs` creates the ground grid, updates the hover highlight and forwards left/right clicks. It no longer loads or instantiates structure scenes and does not own the occupied-cell dictionary.
-- `Main.tscn` wires the Ground node, PlacedStructures container, controller and default definition through serialized scene/resource references.
+- `Main.tscn` composes the Ground node, controller and default definition. `Main.cs` passes the Ground reference to the controller through `Initialize()`; the controller does not search the scene tree.
 
 During rapid development, a new player-facing behavior may be prototyped temporarily in `Main.cs`; after the behavior is understood and accepted, move it to the feature-owned script. See [Project Structure](PROJECT-STRUCTURE.md) and [Working Workflow](WORKFLOW.md).
 
