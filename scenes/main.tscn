@@ -11,6 +11,9 @@
 [node name="Main" type="Node2D"]
 z_index = 0
 script = ExtResource("1_main")
+GroundLayerPath = NodePath("Ground")
+CellHighlightPath = NodePath("CellHighlight")
+StructurePlacementControllerPath = NodePath("StructurePlacementController")
 
 [node name="Ground" type="TileMapLayer" parent="."]
 z_index = 0
@@ -22,8 +25,8 @@ z_index = 10
 
 [node name="StructurePlacementController" type="Node" parent="."]
 script = ExtResource("6_structure_placement")
-GroundLayer = NodePath("../Ground")
-PlacedStructuresRoot = NodePath("../PlacedStructures")
+GroundLayerPath = NodePath("../Ground")
+PlacedStructuresRootPath = NodePath("../PlacedStructures")
 DefaultStructureDefinition = ExtResource("7_structure_definition")
 
 [node name="CellHighlight" type="Line2D" parent="."]
