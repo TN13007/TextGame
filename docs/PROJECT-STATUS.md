@@ -55,10 +55,9 @@ During rapid development, a new player-facing behavior may be prototyped tempora
 
 | Check | Evidence | Current result |
 |---|---|---|
-| Previous placement/occupancy CI | Godot C# CI run #26 on prior head `8d8b1c7` | Passed |
-| Data-driven structure refactor CI | Godot C# CI run #30 on head `257c32a` | Passed: Godot import, C# Release build, solution generation, main-scene smoke and unified validators |
-| Manual editor/playtest | Left-click place, left-click occupied cell, right-click remove, place again, click outside the grid | Required for this refactor; not yet recorded |
-| Citizen movement regression | Main-scene playtest after the refactor | Required; not yet recorded |
+| Godot C# CI | Run #40 on head `3d98157` | Passed: import, Release build, solution generation, main-scene smoke and unified validators. A new run is required after the final review fixes. |
+| Structure placement/removal playtest | Owner-tested: place, reject occupied cell, remove, rebuild and click outside the grid | Passed, confirmed 2026-12-12 |
+| Citizen movement and draw order | Main-scene playtest | Passed, confirmed by project owner 2026-12-12 |
 
 ## Known limitations
 
