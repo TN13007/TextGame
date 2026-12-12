@@ -7,16 +7,16 @@ using Godot;
 public partial class StructurePlacementController : Node
 {
     /// <summary>
-    /// Gets or sets the scene path to the ground layer used to validate and position structures.
+    /// Gets or sets the ground layer used to validate and position structures.
     /// </summary>
     [Export]
-    public NodePath GroundLayerPath { get; set; } = new("../Ground");
+    public TileMapLayer? GroundLayer { get; set; }
 
     /// <summary>
-    /// Gets or sets the scene path to the node that owns placed structure instances.
+    /// Gets or sets the scene node that owns placed structure instances.
     /// </summary>
     [Export]
-    public NodePath PlacedStructuresRootPath { get; set; } = new("../PlacedStructures");
+    public Node2D? PlacedStructuresRoot { get; set; }
 
     /// <summary>
     /// Gets or sets the structure definition used by the current build input.
@@ -35,24 +35,12 @@ public partial class StructurePlacementController : Node
     /// </summary>
     public override void _Ready()
     {
-        if (GroundLayerPath.IsEmpty || PlacedStructuresRootPath.IsEmpty)
-        {
-            GD.PushError("StructurePlacementController requires non-empty GroundLayerPath and PlacedStructuresRootPath values.");
-            return;
-        }
+        _groundLayer = GroundLayer;
+        _placedStructuresRoot = PlacedStructuresRoot;
 
-        _groundLayer = GetNodeOrNull<TileMapLayer>(GroundLayerPath);
-        _placedStructuresRoot = GetNodeOrNull<Node2D>(PlacedStructuresRootPath);
-
-        if (_groundLayer is null)
+        if (_groundLayer is null || _placedStructuresRoot is null)
         {
-            GD.PushError($"StructurePlacementController could not find a TileMapLayer at '{GroundLayerPath}'.");
-            return;
-        }
-
-        if (_placedStructuresRoot is null)
-        {
-            GD.PushError($"StructurePlacementController could not find a Node2D at '{PlacedStructuresRootPath}'.");
+            GD.PushError("StructurePlacementController requires GroundLayer and PlacedStructuresRoot node references.");
             return;
         }
 
