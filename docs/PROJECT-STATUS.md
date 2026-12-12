@@ -3,7 +3,7 @@
 This is the single living status and handoff document. Keep it synchronized with the latest verified default-branch state; work on an open PR is proposed work, not merged implementation.
 
 **Project:** TextGame  
-**Status:** Citizen movement is merged; orthogonal world and data-driven structure placement are in progress  
+**Status:** Citizen movement, orthogonal world grid and data-driven structure placement are implemented  
 **Last reviewed:** 2026-12-12  
 **Default branch:** main
 
@@ -13,12 +13,13 @@ This is the single living status and handoff document. Keep it synchronized with
 - GitHub Issue/PR templates, agent instructions and issue-to-PR workflow.
 - Engineering standards and repository validators merged through [PR #2](https://github.com/TN13007/TextGame/pull/2).
 - Six reusable Citizen instances in the main scene, each with autonomous bounded wandering and basic directional sprite animation, merged through [PR #5](https://github.com/TN13007/TextGame/pull/5).
+- Orthogonal world grid, hover highlight and data-driven structure placement/removal, merged through [PR #7](https://github.com/TN13007/TextGame/pull/7) on 2026-12-12.
 - GitHub Actions checks for repository validation, Godot import, C# build, solution generation and main-scene smoke test.
 
-## Current milestone
+## Completed milestone
 
 - **Milestone:** Establish an Orthogonal world grid and a small, data-driven structure placement workflow.
-- **Active work:** [Issue #6 — orthogonal grid and data-driven structure placement](https://github.com/TN13007/TextGame/issues/6), branch `feat/6-orthogonal-ground-grid`, proposed in [PR #7](https://github.com/TN13007/TextGame/pull/7).
+- **Delivery:** [Issue #6](https://github.com/TN13007/TextGame/issues/6) completed through [PR #7](https://github.com/TN13007/TextGame/pull/7), merged as commit `39bcdf816cd2138a3be7de7c97020a8214e049a3`.
 - **MUST:** Show a 32-column × 18-row Orthogonal grid with 32×32 pixel cells; make Ground, StructurePlacementController, Citizen and CellHighlight draw order explicit; highlight the cell under the pointer.
 - **MUST:** Left-click a valid empty cell to place the configured structure; right-click any occupied cell to remove its structure.
 - **MUST:** Reject placement when any cell in the structure footprint is outside the ground or already occupied.
@@ -55,7 +56,8 @@ During rapid development, a new player-facing behavior may be prototyped tempora
 
 | Check | Evidence | Current result |
 |---|---|---|
-| Godot C# CI | Run #43 on head `47b1ad6` | Passed: import, Release build, solution generation, main-scene smoke and unified validators after the final review code fixes. |
+| PR validation | Run #44 on final PR head `f8c36d9` | Passed: import, Release build, solution generation, main-scene smoke and unified validators. |
+| Main branch validation | Run #45 on merge commit `39bcdf8` | Passed: import, Release build, solution generation, main-scene smoke and unified validators. |
 | Structure placement/removal playtest | Owner-tested: place, reject occupied cell, remove, rebuild and click outside the grid | Passed, confirmed 2026-12-12 |
 | Citizen movement and draw order | Main-scene playtest | Passed, confirmed by project owner 2026-12-12 |
 
@@ -69,7 +71,5 @@ During rapid development, a new player-facing behavior may be prototyped tempora
 
 ## Next handoff
 
-- **Next action:** Open the main scene in Godot 4.7.2 .NET. Left-click an empty cell, left-click the same cell again, right-click the placed structure, left-click the freed cell again, then click outside the grid.
-- **Expected result:** The first left-click places one placeholder; the repeated left-click is rejected; right-click removes it and releases its occupied cell; the next left-click can place it again; an outside click does nothing.
-- **Also verify:** Citizens still wander and remain visible with the current draw order.
-- **Owner decision required:** Visual acceptance of structure size/color and draw order relative to Citizens remains a project-owner decision.
+- The orthogonal grid and structure placement milestone is complete and merged.
+- No next gameplay milestone has been selected. Define the next player-facing objective in a new Issue before implementation.
