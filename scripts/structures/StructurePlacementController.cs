@@ -7,16 +7,16 @@ using Godot;
 public partial class StructurePlacementController : Node
 {
     /// <summary>
-    /// Gets or sets the ground layer used to validate and position structures.
+    /// Gets or sets the scene path to the ground layer used to validate and position structures.
     /// </summary>
     [Export]
-    public TileMapLayer? GroundLayer { get; set; }
+    public NodePath GroundLayerPath { get; set; } = new("../Ground");
 
     /// <summary>
-    /// Gets or sets the scene node that owns placed structure instances.
+    /// Gets or sets the scene path to the node that owns placed structure instances.
     /// </summary>
     [Export]
-    public Node2D? PlacedStructuresRoot { get; set; }
+    public NodePath PlacedStructuresRootPath { get; set; } = new("../PlacedStructures");
 
     /// <summary>
     /// Gets or sets the structure definition used by the current build input.
@@ -35,21 +35,34 @@ public partial class StructurePlacementController : Node
     /// </summary>
     public override void _Ready()
     {
-        _groundLayer = GroundLayer;
-        _placedStructuresRoot = PlacedStructuresRoot;
-
-        if (_groundLayer is null || _placedStructuresRoot is null)
+        if (GroundLayerPath.IsEmpty() || PlacedStructuresRootPath.IsEmpty())
         {
-            GD.PushError("StructurePlacementController requires GroundLayer and PlacedStructuresRoot references.");
+            GD.PushError("StructurePlacementController requires non-empty GroundLayerPath and PlacedStructuresRootPath values.");
             return;
         }
 
-        _isInitialized = true;
+        _groundLayer = GetNodeOrNull<TileMapLayer>(GroundLayerPath);
+        _placedStructuresRoot = GetNodeOrNull<Node2D>(PlacedStructuresRootPath);
+
+        if (_groundLayer is null)
+        {
+            GD.PushError($"StructurePlacementController could not find a TileMapLayer at '{GroundLayerPath}'.");
+            return;
+        }
+
+        if (_placedStructuresRoot is null)
+        {
+            GD.PushError($"StructurePlacementController could not find a Node2D at '{PlacedStructuresRootPath}'.");
+            return;
+        }
 
         if (DefaultStructureDefinition is null)
         {
             GD.PushError("StructurePlacementController requires a DefaultStructureDefinition resource.");
+            return;
         }
+
+        _isInitialized = true;
     }
 
     /// <summary>
