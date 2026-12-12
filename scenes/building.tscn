@@ -1,7 +1,0 @@
-[gd_scene format=3]
-
-[node name="Building" type="Node2D"]
-
-[node name="Body" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-12, -12, 12, -12, 12, 12, -12, 12)
-color = Color(0.55, 0.55, 0.55, 1)
