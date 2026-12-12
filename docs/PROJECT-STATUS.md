@@ -19,7 +19,7 @@ This is the single living status and handoff document. Keep it synchronized with
 
 - **Milestone:** Establish an Orthogonal world grid and a small, data-driven structure placement workflow.
 - **Active work:** [Issue #6 — orthogonal grid and data-driven structure placement](https://github.com/TN13007/TextGame/issues/6), branch `feat/6-orthogonal-ground-grid`, proposed in [PR #7](https://github.com/TN13007/TextGame/pull/7).
-- **MUST:** Show a 32-column × 18-row Orthogonal grid with 32×32 pixel cells; make Ground, PlacedStructures, Citizen and CellHighlight draw order explicit; highlight the cell under the pointer.
+- **MUST:** Show a 32-column × 18-row Orthogonal grid with 32×32 pixel cells; make Ground, StructurePlacementController, Citizen and CellHighlight draw order explicit; highlight the cell under the pointer.
 - **MUST:** Left-click a valid empty cell to place the configured structure; right-click any occupied cell to remove its structure.
 - **MUST:** Reject placement when any cell in the structure footprint is outside the ground or already occupied.
 - **MUST:** Store structure type data in a reusable Resource instead of hard-coded PackedScene paths and per-type constants in `Main.cs`.
