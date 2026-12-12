@@ -54,10 +54,15 @@ public partial class Main : Node2D
         _cellHighlight = CellHighlight;
         _structurePlacementController = StructurePlacementControllerNode;
         _cellHighlight.Visible = false;
-        _isInitialized = true;
 
         CreateGround();
 
+        if (!_structurePlacementController.Initialize(_ground))
+        {
+            return;
+        }
+
+        _isInitialized = true;
         GD.Print("Orthogonal ground initialized.");
     }
 
