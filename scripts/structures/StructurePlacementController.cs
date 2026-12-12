@@ -4,20 +4,8 @@ using Godot;
 /// <summary>
 /// Owns structure placement, removal and occupied-cell lookup for the world scene.
 /// </summary>
-public partial class StructurePlacementController : Node
+public partial class StructurePlacementController : Node2D
 {
-    /// <summary>
-    /// Gets or sets the ground layer used to validate and position structures.
-    /// </summary>
-    [Export]
-    public TileMapLayer? GroundLayer { get; set; }
-
-    /// <summary>
-    /// Gets or sets the scene node that owns placed structure instances.
-    /// </summary>
-    [Export]
-    public Node2D? PlacedStructuresRoot { get; set; }
-
     /// <summary>
     /// Gets or sets the structure definition used by the current build input.
     /// </summary>
@@ -27,30 +15,24 @@ public partial class StructurePlacementController : Node
     private readonly Dictionary<Vector2I, PlacedStructure> _structureByOccupiedCell = new();
 
     private TileMapLayer? _groundLayer;
-    private Node2D? _placedStructuresRoot;
     private bool _isInitialized;
 
     /// <summary>
-    /// Resolves the scene references assigned in the owning scene.
+    /// Initializes the controller with the world's ground layer.
     /// </summary>
-    public override void _Ready()
+    /// <param name="groundLayer">The ground layer used to validate and position structures.</param>
+    /// <returns>True when the controller is ready to place structures.</returns>
+    public bool Initialize(TileMapLayer groundLayer)
     {
-        _groundLayer = GroundLayer;
-        _placedStructuresRoot = PlacedStructuresRoot;
-
-        if (_groundLayer is null || _placedStructuresRoot is null)
-        {
-            GD.PushError("StructurePlacementController requires GroundLayer and PlacedStructuresRoot node references.");
-            return;
-        }
-
         if (DefaultStructureDefinition is null)
         {
             GD.PushError("StructurePlacementController requires a DefaultStructureDefinition resource.");
-            return;
+            return false;
         }
 
+        _groundLayer = groundLayer;
         _isInitialized = true;
+        return true;
     }
 
     /// <summary>
@@ -77,7 +59,7 @@ public partial class StructurePlacementController : Node
     /// <returns>True when the structure is placed successfully.</returns>
     public bool TryPlaceStructure(StructureDefinition definition, Vector2I originCell)
     {
-        if (!_isInitialized || _groundLayer is null || _placedStructuresRoot is null)
+        if (!_isInitialized || _groundLayer is null)
         {
             GD.PushError("Cannot place structure because StructurePlacementController is not initialized.");
             return false;
@@ -104,7 +86,7 @@ public partial class StructurePlacementController : Node
         }
 
         placedStructure.Initialize(definition, originCell);
-        _placedStructuresRoot.AddChild(placedStructure);
+        AddChild(placedStructure);
         placedStructure.GlobalPosition = GetFootprintCenterWorldPosition(originCell, definition.Footprint);
 
         RegisterOccupiedCells(placedStructure);
