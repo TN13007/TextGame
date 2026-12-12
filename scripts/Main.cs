@@ -62,7 +62,6 @@ public partial class Main : Node2D
             return;
         }
 
-        GD.Print($"Selected cell: ({_hoveredCell.X}, {_hoveredCell.Y})");
         PlaceBuilding(_hoveredCell);
     }
 
@@ -135,5 +134,6 @@ public partial class Main : Node2D
         Node2D building = _buildingScene.Instantiate<Node2D>();
         _buildings.AddChild(building);
         building.GlobalPosition = _ground.ToGlobal(_ground.MapToLocal(cell));
+        GD.Print($"Built at cell: ({cell.X}, {cell.Y})");
     }
 }
