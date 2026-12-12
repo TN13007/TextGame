@@ -61,6 +61,6 @@ Buildings and Citizens currently share Z Index 10. The Buildings layer is earlie
 ## Next handoff
 
 - **Next action:** Open the main scene in Godot 4.7.2 .NET. Click multiple valid ground cells and verify each gray building is centered on the selected cell. Click outside the grid and verify no building appears.
-- **Expected result:** Each valid left click prints the selected coordinates and creates one gray placeholder building at that cell center.
+- **Expected result:** Each valid left click creates one gray placeholder building at that cell center and prints `Built at cell: (column, row)` only after placement.
 - **After acceptance:** Add occupied-cell tracking and reject placement on a cell that already contains a building.
 - **Owner decision required:** Visual acceptance of building size/color and its draw order relative to Citizens remains a project-owner decision.
