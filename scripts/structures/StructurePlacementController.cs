@@ -85,11 +85,14 @@ public partial class StructurePlacementController : Node2D
             return false;
         }
 
+        // Configure the instance before AddChild triggers its scene-tree lifecycle.
         placedStructure.Initialize(definition, originCell);
-        AddChild(placedStructure);
-        placedStructure.GlobalPosition = GetFootprintCenterWorldPosition(originCell, definition.Footprint);
+
+        Vector2 worldPosition = GetFootprintCenterWorldPosition(originCell, definition.Footprint);
+        placedStructure.Position = ToLocal(worldPosition);
 
         RegisterOccupiedCells(placedStructure);
+        AddChild(placedStructure);
 
         GD.Print($"Placed {definition.DisplayName} at cell: ({originCell.X}, {originCell.Y}).");
         return true;
