@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StructureDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/structures/StructureDefinition.cs" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/structures/placeholder_structure.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_script")
+DefinitionId = "placeholder_structure"
+DisplayName = "Placeholder Structure"
+StructureScene = ExtResource("2_scene")
+Footprint = Vector2i(1, 1)
